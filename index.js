@@ -6,17 +6,14 @@ import cors from "cors";
 dotenv.config();
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Log request method + URL
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   next();
 });
 
-// Basic Routes
 app.get("/", (req, res) => {
   res.send("Inventory API is Running");
 });
@@ -25,16 +22,13 @@ app.get("/health", (req, res) => {
   res.json({ status: "Server is healthy", time: new Date() });
 });
 
-// MongoDB Connection
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
   .catch((err) => console.log("MongoDB Error:", err));
 
-// Import Item model
 import Item from "./models/Item.js";
 
-// POST - Add new item
 app.post("/items", async (req, res) => {
   try {
     const { name, quantity, price } = req.body;
@@ -46,7 +40,6 @@ app.post("/items", async (req, res) => {
   }
 });
 
-// GET - List all items
 app.get("/items", async (req, res) => {
   try {
     const items = await Item.find();
@@ -56,12 +49,10 @@ app.get("/items", async (req, res) => {
   }
 });
 
-// 404 Handler
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });
 });
 
-// Server start
 app.listen(process.env.PORT, () => {
   console.log(`Server running on port ${process.env.PORT}`);
 });
